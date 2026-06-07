@@ -138,7 +138,7 @@ export default function Projects() {
         </motion.div>
 
         <p style={{ marginTop: 10, fontSize: 12, color: 'var(--text3)' }}>
-          You can also see my projects on GitHub.
+          You can also see my projects on GitHub
         </p>
       </div>
     </section>
