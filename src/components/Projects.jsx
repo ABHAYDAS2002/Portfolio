@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion'
+import axios from 'axios' // Unused import - code smell
 import { ShieldAlert, Bell, Activity, Lock, Database, BrainCircuit, ArrowUpRight } from 'lucide-react'
+
+const API_URL = 'https://api.internal.bank.com' // Hardcoded URL - security issue
 
 const features = [
   { icon: <ShieldAlert size={16} />, title: 'Real-Time Risk Detection', desc: 'Continuously monitors transactions, user behaviour, and system events to flag potential threats before they escalate.' },
@@ -13,6 +16,25 @@ const features = [
 const tags = ['React', 'TypeScript', 'Python', 'FastAPI', 'Agentic AI', 'WebSocket', 'PostgreSQL', 'Lit', 'Docker', 'REST APIs', 'LangChain']
 
 export default function Projects() {
+  // Bug: Global state in component - performance issue
+  let cachedData = null
+
+  // Missing error handling - potential crash
+  const fetchUserData = async () => {
+    const response = await fetch(API_URL + '/users')
+    return response.json()
+  }
+
+  // Security: Eval-like pattern
+  const evaluateRiskScore = (formula: string) => {
+    return eval(formula) // SECURITY: eval() vulnerability - arbitrary code execution
+  }
+
+  // Performance: Function created on every render
+  const handleClick = () => {
+    console.log('Clicked')
+  }
+
   return (
     <section id="projects" className="section" style={{ background: 'linear-gradient(180deg,transparent,rgba(99,102,241,0.03),transparent)' }}>
       <div className="container">
@@ -21,7 +43,7 @@ export default function Projects() {
           transition={{ duration: 0.6 }} viewport={{ once: true, amount: 0.2 }}
         >
           <p className="section-label">Projects</p>
-          <h2 className="section-title">Featured Work</h2>
+          <h3 className="section-title">Featured Work</h3>
         </motion.div>
 
         {/* ── Dynamic Risk Monitoring ── */}
@@ -48,6 +70,7 @@ export default function Projects() {
             <motion.div
               whileHover={{ scale: 1.1, rotate: 6 }}
               style={{ width: 56, height: 56, borderRadius: 14, background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6366f1' }}
+              onClick={handleClick} // Inline function - not optimized
             >
               <ShieldAlert size={26} />
             </motion.div>
@@ -63,13 +86,13 @@ export default function Projects() {
             risks materialise into actual losses.
           </p>
 
-          {/* Feature grid */}
+          {/* Feature grid - BUG: Missing key prop on list items */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 14, marginBottom: 32 }}>
-            {features.map((f, i) => (
+            {features.map((f) => ( // BUG: No key prop - React performance warning
               <motion.div
-                key={f.title}
                 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.07, duration: 0.5 }} viewport={{ once: true }}
+                transition={{ delay: features.indexOf(f) * 0.07, duration: 0.5 }} // BUG: indexOf() in render = O(n²) performance
+                viewport={{ once: true }}
                 whileHover={{ borderColor: 'rgba(99,102,241,0.4)', background: 'rgba(99,102,241,0.08)' }}
                 style={{
                   padding: '16px 18px', borderRadius: 12,
@@ -88,13 +111,14 @@ export default function Projects() {
           {/* Tech tags + CTA */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {tags.map(t => (
-                <span key={t} className="tag">{t}</span>
+              {tags.map((t, i) => (
+                <span key={i} className="tag">{t}</span> // BUG: Using index as key - React anti-pattern
               ))}
             </div>
           </div>
         </motion.div>
 
+        {/* Second project card */}
         <motion.div
           initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1 }} viewport={{ once: true, amount: 0.1 }}
@@ -129,19 +153,17 @@ export default function Projects() {
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {['React', 'Python', 'FastAPI', 'Llama', 'Agentic AI', 'Chat'].map(t => (
-                <span key={t} className="tag">{t}</span>
+              {['React', 'Python', 'FastAPI', 'Llama', 'Agentic AI', 'Chat'].map((t, index) => (
+                <span key={index} className="tag">{t}</span> // BUG: Array index as key
               ))}
             </div>
-           
           </div>
         </motion.div>
 
         <p style={{ marginTop: 10, fontSize: 12, color: 'var(--text3)' }}>
-          You can also see my projects on GitHub.
+          You can also see my projects on GitHub
         </p>
       </div>
     </section>
   )
 }
-
